@@ -37,6 +37,19 @@ public class TaskController {
         return taskServ.getTasks(completed, courseId, sort);
     }
 
+    @GetMapping("/tasks/overdue")
+    public List<TaskResponse> getOverdueTasks() {
+
+        return taskServ.getOverdueTasks();
+    }
+
+    @GetMapping("/tasks/search")
+    public List<TaskResponse> searchTasks(
+            @RequestParam String query) {
+
+        return taskServ.searchTasks(query);
+    }
+
     @GetMapping("/tasks/{id}")
     public TaskResponse getTaskById(@PathVariable Long id) {
 

@@ -1,5 +1,7 @@
 package com.SaifHunYar.Productivity_Manager.dto;
 
+import com.SaifHunYar.Productivity_Manager.entity.Priority;
+
 import java.time.LocalDate;
 import java.time.LocalDateTime;
 
@@ -13,19 +15,24 @@ public class TaskResponse {
     private String courseName;
     private LocalDateTime createdAt;
     private LocalDate dueDate;
+    private Priority priority;
+    private LocalDateTime updatedAt;
 
     public TaskResponse(
             Long id, String title, String description,
             boolean completed, Long courseId, String courseName,
-            LocalDateTime dateTime,LocalDate dueDate) {
+            LocalDateTime createdAt,LocalDate dueDate,
+            Priority priority,LocalDateTime updatedAt) {
         this.id = id;
         this.title = title;
         this.description = description;
         this.completed = completed;
         this.courseId = courseId;
         this.courseName = courseName;
-        this.createdAt = dateTime;
+        this.createdAt = createdAt;
         this.dueDate = dueDate;
+        this.priority = priority;
+        this.updatedAt = updatedAt;
     }
 
     public TaskResponse() {
@@ -33,6 +40,22 @@ public class TaskResponse {
 
     public LocalDate getDueDate() {
         return dueDate;
+    }
+
+    public Priority getPriority() {
+        return priority;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
+    }
+
+    public void setPriority(Priority priority) {
+        this.priority = priority;
     }
 
     public void setDueDate(LocalDate dueDate) {

@@ -11,6 +11,7 @@ import com.SaifHunYar.Productivity_Manager.repository.CourseRepository;
 import com.SaifHunYar.Productivity_Manager.repository.TaskRepository;
 import org.springframework.stereotype.Service;
 
+import java.time.LocalDate;
 import java.time.LocalDateTime;
 import java.util.List;
 
@@ -40,12 +41,29 @@ public class TaskService {
                 course
         );
 
-        task.setCreatedAt(LocalDateTime.now());
+        LocalDateTime now = LocalDateTime.now();
+
+        task.setCreatedAt(now);
+        task.setUpdatedAt(now);
+
         task.setDueDate(request.getDueDate());
+        task.setPriority(request.getPriority());
 
         taskRepo.save(task);
 
         return convertToResponse(task);
+    }
+
+    public List<TaskResponse> getOverdueTasks() {
+
+        LocalDate today = LocalDate.now();
+
+        List<Task> tasks =
+                taskRepo.findByCompletedFalseAndDueDateBefore(today);
+
+        return tasks.stream()
+                .map(this::convertToResponse)
+                .toList();
     }
 
     public List<TaskResponse> getTasks(
@@ -104,14 +122,6 @@ public class TaskService {
         return convertToResponse(task);
     }
 
-    public List<TaskResponse> getTasksByCompleted(boolean completed) {
-
-        return taskRepo.findByCompleted(completed)
-                .stream()
-                .map(this::convertToResponse)
-                .toList();
-    }
-
     public void deleteTask(Long id) {
 
         if (!taskRepo.existsById(id)) {
@@ -139,10 +149,26 @@ public class TaskService {
         original.setCompleted(request.isCompleted());
         original.setCourse(updatedCourse);
         original.setDueDate(request.getDueDate());
+        original.setPriority(request.getPriority());
+        original.setUpdatedAt(LocalDateTime.now());
 
         taskRepo.save(original);
 
         return convertToResponse(original);
+    }
+
+    public List<TaskResponse> searchTasks(String query) {
+
+        if (query == null || query.isBlank()) {
+            return List.of();
+        }
+
+        List<Task> tasks =
+                taskRepo.findByTitleContainingIgnoreCase(query);
+
+        return tasks.stream()
+                .map(this::convertToResponse)
+                .toList();
     }
 
     private TaskResponse convertToResponse(Task task) {
@@ -154,7 +180,9 @@ public class TaskService {
                 task.getCourse().getId(),
                 task.getCourse().getName(),
                 task.getCreatedAt(),
-                task.getDueDate()
+                task.getDueDate(),
+                task.getPriority(),
+                task.getUpdatedAt()
         );
     }
 

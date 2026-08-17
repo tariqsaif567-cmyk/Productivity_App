@@ -1,5 +1,6 @@
 package com.SaifHunYar.Productivity_Manager.dto;
 
+import com.SaifHunYar.Productivity_Manager.entity.Priority;
 import jakarta.validation.constraints.FutureOrPresent;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
@@ -15,6 +16,8 @@ public class CreateTaskRequest {
     private String description;
 
     private boolean completed;
+
+    private Priority priority = Priority.MEDIUM;
 
     // Not Blank is for Strings and not null is for objects like LONG
     @NotNull
@@ -36,6 +39,14 @@ public class CreateTaskRequest {
 
     public LocalDate getDueDate() {
         return dueDate;
+    }
+
+    public Priority getPriority() {
+        return priority;
+    }
+
+    public void setPriority(Priority priority) {
+        this.priority = priority;
     }
 
     public void setDueDate(LocalDate dueDate) {

@@ -29,6 +29,11 @@ public class Task {
 
     private LocalDate dueDate;
 
+    @Enumerated(EnumType.STRING)
+    private Priority priority = Priority.MEDIUM;
+
+    private LocalDateTime updatedAt;
+
     public Task() {
     }
 
@@ -37,6 +42,22 @@ public class Task {
         this.description = description;
         this.completed = completed;
         this.course = course;
+    }
+
+    public Priority getPriority() {
+        return priority;
+    }
+
+    public void setPriority(Priority priority) {
+        this.priority = priority;
+    }
+
+    public LocalDateTime getUpdatedAt() {
+        return updatedAt;
+    }
+
+    public void setUpdatedAt(LocalDateTime updatedAt) {
+        this.updatedAt = updatedAt;
     }
 
     public Long getId() {

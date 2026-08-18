@@ -1,0 +1,42 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Create Course</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h1>Create Course</h1>
+
+<form th:action="@{/web/courses/new}" method="post">
+
+  <div>
+    <label>Name</label>
+    <input type="text" name="name" required>
+  </div>
+
+  <div>
+    <label>Code</label>
+    <input type="text" name="code" required>
+  </div>
+
+  <div>
+    <label>Teacher</label>
+    <input type="text" name="teacher" required>
+  </div>
+
+  <div>
+    <label>Credit Hours</label>
+    <input type="number" name="creditHours"
+           min="1" max="4" required>
+  </div>
+
+  <button type="submit">Create Course</button>
+
+</form>
+
+</body>
+</html>

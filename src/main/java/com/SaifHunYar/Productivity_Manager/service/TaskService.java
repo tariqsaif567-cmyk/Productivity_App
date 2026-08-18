@@ -26,6 +26,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
@@ -258,6 +259,52 @@ public class TaskService {
         User currentUser = getCurrentUser();
 
         List<Task> tasks = taskRepo.findByUserId(currentUser.getId());
+
+        tasks.sort((task1, task2) ->
+                task2.getCreatedAt().compareTo(task1.getCreatedAt()));
+
+        return tasks.stream()
+                .map(this::convertToResponse)
+                .toList();
+    }
+
+    public List<TaskResponse> getTasksForDashboard(String filter) {
+
+        User currentUser = getCurrentUser();
+
+        List<Task> tasks = new ArrayList<>(
+                taskRepo.findByUserId(currentUser.getId())
+        );
+
+        if (filter == null || filter.equalsIgnoreCase("all")) {
+            // keep all tasks
+        } else if (filter.equalsIgnoreCase("pending")) {
+
+            tasks = new ArrayList<>(tasks.stream()
+                    .filter(task -> !task.isCompleted())
+                    .toList());
+
+        } else if (filter.equalsIgnoreCase("completed")) {
+
+            tasks = new ArrayList<>(tasks.stream()
+                    .filter(Task::isCompleted)
+                    .toList());
+
+        } else if (filter.equalsIgnoreCase("overdue")) {
+
+            LocalDate today = LocalDate.now();
+
+            tasks = new ArrayList<>(tasks.stream()
+                    .filter(task -> !task.isCompleted())
+                    .filter(task -> task.getDueDate() != null)
+                    .filter(task -> task.getDueDate().isBefore(today))
+                    .toList());
+
+        } else {
+            throw new InvalidSortException(
+                    "filter must be all, pending, completed or overdue"
+            );
+        }
 
         tasks.sort((task1, task2) ->
                 task2.getCreatedAt().compareTo(task1.getCreatedAt()));

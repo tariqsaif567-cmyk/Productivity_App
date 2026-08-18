@@ -6,7 +6,9 @@
     <link rel="stylesheet" th:href="@{/css/style.css}">
 </head>
 <body>
+
 <div th:replace="~{fragments/navbar :: navbar}"></div>
+
 <h1>Your Tasks</h1>
 
 <p>
@@ -17,24 +19,48 @@
 <a th:href="@{/tasks/new}">Create New Task</a>
 <br><br>
 
-<table border="1">
+<a th:href="@{/dashboard(filter='all')}">All</a>
+<a th:href="@{/dashboard(filter='pending')}">Pending</a>
+<a th:href="@{/dashboard(filter='completed')}">Completed</a>
+<a th:href="@{/dashboard(filter='overdue')}">Overdue</a>
+<br><br>
+
+<table>
     <thead>
     <tr>
         <th>Title</th>
         <th>Due Date</th>
         <th>Priority</th>
         <th>Completed</th>
+        <th>Status</th>
         <th>Actions</th>
     </tr>
     </thead>
     <tbody>
-    <tr th:each="task : ${tasks}">
+    <tr th:each="task : ${tasks}"
+        th:style="${task.dueDate != null and task.dueDate < #temporals.createNow().toLocalDate() and !task.completed} ? 'background-color:#f8d7da;' : ''">
+
         <td th:text="${task.title}"></td>
         <td th:text="${task.dueDate}"></td>
         <td th:text="${task.priority}"></td>
         <td th:text="${task.completed}"></td>
+
+        <td>
+                <span th:if="${task.dueDate != null and task.dueDate < #temporals.createNow().toLocalDate() and !task.completed}"
+                      style="color:red; font-weight:bold;">
+                    OVERDUE
+                </span>
+            <span th:if="${task.completed}"
+                  style="color:green; font-weight:bold;">
+                    DONE
+                </span>
+        </td>
+
         <td>
             <a th:href="@{/tasks/{id}/edit(id=${task.id})}">Edit</a>
+            |
+            <a th:href="@{/tasks/{id}/delete(id=${task.id})}"
+               onclick="return confirm('Delete this task?')">Delete</a>
         </td>
     </tr>
     </tbody>

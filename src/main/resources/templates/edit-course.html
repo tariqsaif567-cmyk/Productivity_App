@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Course</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h1>Edit Course</h1>
+
+<form th:action="@{/web/courses/{id}/edit(id=${course.id})}"
+      method="post">
+
+    <div>
+        <label>Name</label>
+        <input type="text" name="name"
+               th:value="${course.name}" required>
+    </div>
+
+    <div>
+        <label>Code</label>
+        <input type="text" name="code"
+               th:value="${course.code}" required>
+    </div>
+
+    <div>
+        <label>Teacher</label>
+        <input type="text" name="teacher"
+               th:value="${course.teacher}" required>
+    </div>
+
+    <div>
+        <label>Credit Hours</label>
+        <input type="number" name="creditHours"
+               min="1" max="4"
+               th:value="${course.creditHours}" required>
+    </div>
+
+    <button type="submit">Update Course</button>
+
+</form>
+
+</body>
+</html>

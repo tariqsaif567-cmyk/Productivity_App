@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+  <meta charset="UTF-8">
+  <title>Courses</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h1>Your Courses</h1>
+
+<a th:href="@{/web/courses/new}">Create New Course</a>
+<br><br>
+
+<table>
+  <thead>
+  <tr>
+    <th>Name</th>
+    <th>Code</th>
+    <th>Teacher</th>
+    <th>Credit Hours</th>
+    <th>Actions</th>
+  </tr>
+  </thead>
+  <tbody>
+  <tr th:each="course : ${courses}">
+    <td th:text="${course.name}"></td>
+    <td th:text="${course.code}"></td>
+    <td th:text="${course.teacher}"></td>
+    <td th:text="${course.creditHours}"></td>
+    <td>
+      <a th:href="@{/web/courses/{id}/edit(id=${course.id})}">Edit</a>
+      |
+      <a th:href="@{/web/courses/{id}/delete(id=${course.id})}"
+         onclick="return confirm('Delete this course?')">Delete</a>
+    </td>
+  </tr>
+  </tbody>
+</table>
+
+</body>
+</html>

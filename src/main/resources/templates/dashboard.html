@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Dashboard</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<h1>Your Tasks</h1>
+
+<p>
+    Logged in as:
+    <strong th:text="${#authentication.name}"></strong>
+</p>
+
+<a th:href="@{/tasks/new}">Create New Task</a>
+<br><br>
+
+<table border="1">
+    <thead>
+    <tr>
+        <th>Title</th>
+        <th>Due Date</th>
+        <th>Priority</th>
+        <th>Completed</th>
+        <th>Actions</th>
+    </tr>
+    </thead>
+    <tbody>
+    <tr th:each="task : ${tasks}">
+        <td th:text="${task.title}"></td>
+        <td th:text="${task.dueDate}"></td>
+        <td th:text="${task.priority}"></td>
+        <td th:text="${task.completed}"></td>
+        <td>
+            <a th:href="@{/tasks/{id}/edit(id=${task.id})}">Edit</a>
+        </td>
+    </tr>
+    </tbody>
+</table>
+
+<br>
+
+<form th:action="@{/logout}" method="post">
+    <button type="submit">Logout</button>
+</form>
+
+</body>
+</html>

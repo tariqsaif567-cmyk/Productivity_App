@@ -5,8 +5,12 @@ import com.SaifHunYar.Productivity_Manager.dto.CourseResponse;
 import com.SaifHunYar.Productivity_Manager.entity.Course;
 import com.SaifHunYar.Productivity_Manager.entity.User;
 import com.SaifHunYar.Productivity_Manager.exception.CourseNotFoundException;
+import com.SaifHunYar.Productivity_Manager.exception.UserNotFoundException;
 import com.SaifHunYar.Productivity_Manager.repository.CourseRepository;
 import com.SaifHunYar.Productivity_Manager.repository.UserRepository;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -24,10 +28,7 @@ public class CourseService {
 
     public CourseResponse addCourse(CreateCourseRequest request) {
 
-        User user = userRepo.findById(request.getUserId())
-                .orElseThrow(() -> new RuntimeException(
-                        "User with ID " + request.getUserId() + " does not exist"
-                ));
+        User user = getCurrentUser();
 
         Course course = new Course();
         course.setName(request.getName());
@@ -43,10 +44,25 @@ public class CourseService {
 
     public List<CourseResponse> getCourses() {
 
-        return repo.findAll()
+        User currentUser = getCurrentUser();
+
+        return repo.findByUserId(currentUser.getId())
                 .stream()
                 .map(this::convertToResponse)
                 .toList();
+    }
+
+    private void verifyCourseOwnership(Course course) {
+
+        User currentUser = getCurrentUser();
+
+        if (course.getUser() == null ||
+                !course.getUser().getId().equals(currentUser.getId())) {
+
+            throw new AccessDeniedException(
+                    "You do not have permission to access this course"
+            );
+        }
     }
 
     public CourseResponse getCourseById(Long id) {
@@ -56,16 +72,19 @@ public class CourseService {
                         "Course with ID " + id + " does not exist"
                 ));
 
+        verifyCourseOwnership(course);
+
         return convertToResponse(course);
     }
 
     public void deleteCourse(Long id) {
 
-        if (!repo.existsById(id)) {
-            throw new CourseNotFoundException(
-                    "Course with ID " + id + " does not exist"
-            );
-        }
+        Course course = repo.findById(id)
+                .orElseThrow(() -> new CourseNotFoundException(
+                        "Course with ID " + id + " does not exist"
+                ));
+
+        verifyCourseOwnership(course);
 
         repo.deleteById(id);
     }
@@ -79,10 +98,9 @@ public class CourseService {
                         "Course with id " + id + " Not Exist"
                 ));
 
-        User user = userRepo.findById(request.getUserId())
-                .orElseThrow(() -> new RuntimeException(
-                        "User with ID " + request.getUserId() + " does not exist"
-                ));
+        verifyCourseOwnership(existingCourse);
+
+        User user = getCurrentUser();
 
         existingCourse.setName(request.getName());
         existingCourse.setCode(request.getCode());
@@ -106,4 +124,28 @@ public class CourseService {
                 course.getUser().getId()
         );
     }
+
+    private User getCurrentUser() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = authentication.getName();
+
+        return userRepo.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Logged-in user not found"
+                ));
+    }
+
+    public List<CourseResponse> getCoursesForCurrentUser() {
+
+        User currentUser = getCurrentUser();
+
+        return repo.findByUserId(currentUser.getId())
+                .stream()
+                .map(this::convertToResponse)
+                .toList();
+    }
+    
 }

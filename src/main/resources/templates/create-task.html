@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Create Task</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+<h1>Create Task</h1>
+
+<form th:action="@{/tasks/new}" method="post">
+
+    <div>
+        <label>Title</label>
+        <input type="text" name="title" required>
+    </div>
+
+    <div>
+        <label>Description</label>
+        <textarea name="description" required></textarea>
+    </div>
+
+    <div>
+        <label>Due Date</label>
+        <input type="date" name="dueDate">
+    </div>
+
+    <div>
+        <label>Priority</label>
+        <select name="priority">
+            <option value="LOW">LOW</option>
+            <option value="MEDIUM" selected>MEDIUM</option>
+            <option value="HIGH">HIGH</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Course</label>
+        <select name="courseId" required>
+            <option th:each="course : ${courses}"
+                    th:value="${course.id}"
+                    th:text="${course.name}"></option>
+        </select>
+    </div>
+
+    <button type="submit">Create Task</button>
+
+</form>
+
+</body>
+</html>

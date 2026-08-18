@@ -20,9 +20,6 @@ public class CreateCourseRequest {
     @Max(4)
     private int creditHours;
 
-    @NotNull
-    private Long userId;
-
     public CreateCourseRequest() {
     }
 
@@ -30,14 +27,12 @@ public class CreateCourseRequest {
             String name,
             String code,
             String teacher,
-            int creditHours,
-            Long userId) {
+            int creditHours) {
 
         this.name = name;
         this.code = code;
         this.teacher = teacher;
         this.creditHours = creditHours;
-        this.userId = userId;
     }
 
     public String getName() {
@@ -72,11 +67,4 @@ public class CreateCourseRequest {
         this.creditHours = creditHours;
     }
 
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
-    }
 }

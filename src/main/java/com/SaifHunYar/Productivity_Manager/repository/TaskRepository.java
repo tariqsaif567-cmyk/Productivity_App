@@ -32,4 +32,5 @@ public interface TaskRepository extends
 
     List<Task> findByPriority(Priority priority);
 
+    List<Task> findByUserId(Long id);
 }

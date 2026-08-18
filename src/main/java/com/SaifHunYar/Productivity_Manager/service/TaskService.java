@@ -19,11 +19,16 @@ import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.data.jpa.domain.Specification;
+import org.springframework.security.access.AccessDeniedException;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
 import java.time.LocalDateTime;
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 
 @Service
 public class TaskService {
@@ -53,8 +58,7 @@ public class TaskService {
                 course
         );
 
-        User user = userRepo.findById(request.getUserId())
-                .orElseThrow(() -> new UserNotFoundException("User not found"));
+        User user = getCurrentUser();
 
         task.setUser(user);
 
@@ -71,6 +75,54 @@ public class TaskService {
         return convertToResponse(task);
     }
 
+    public Map<String, Long> getTaskStats() {
+
+        User currentUser = getCurrentUser();
+
+        List<Task> userTasks = taskRepo.findByUserId(currentUser.getId());
+
+        long total = userTasks.size();
+
+        long completed = userTasks.stream()
+                .filter(Task::isCompleted)
+                .count();
+
+        long pending = total - completed;
+
+        long overdue = userTasks.stream()
+                .filter(task -> !task.isCompleted())
+                .filter(task -> task.getDueDate() != null)
+                .filter(task -> task.getDueDate().isBefore(LocalDate.now()))
+                .count();
+
+        long highPriority = userTasks.stream()
+                .filter(task -> task.getPriority() == Priority.HIGH)
+                .count();
+
+        Map<String, Long> stats = new LinkedHashMap<>();
+
+        stats.put("totalTasks", total);
+        stats.put("completedTasks", completed);
+        stats.put("pendingTasks", pending);
+        stats.put("overdueTasks", overdue);
+        stats.put("highPriorityTasks", highPriority);
+
+        return stats;
+    }
+
+    private User getCurrentUser() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = authentication.getName();
+
+        return userRepo.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Logged-in user not found"
+                ));
+    }
+
 
     // Method to give and limit data per pages and content
     public Page<TaskResponse> getTasks(
@@ -82,11 +134,14 @@ public class TaskService {
             int page,
             int size) {
 
+        User currentUser = getCurrentUser();
+
         Specification<Task> spec = Specification
                 .where(TaskSpecifications.hasCompleted(completed))
                 .and(TaskSpecifications.hasCourseId(courseId))
                 .and(TaskSpecifications.hasPriority(priority))
-                .and(TaskSpecifications.titleContains(search));
+                .and(TaskSpecifications.titleContains(search))
+                .and(TaskSpecifications.hasUser(currentUser.getId()));
 
         Sort sorting = Sort.by(
                 sort != null && sort.equalsIgnoreCase("oldest")
@@ -102,25 +157,56 @@ public class TaskService {
         return taskPage.map(this::convertToResponse);
     }
 
+    private void verifyTaskOwnership(Task task) {
+
+        User currentUser = getCurrentUser();
+
+        if (task.getUser() == null ||
+                !task.getUser().getId().equals(currentUser.getId())) {
+
+            throw new AccessDeniedException(
+                    "You do not have permission to access this task"
+            );
+        }
+    }
+
+    public TaskResponse updateTaskCompletion(Long id, boolean completed) {
+
+        Task task = taskRepo.findById(id)
+                .orElseThrow(() -> new TaskNotFoundException(
+                        "No Task with id " + id + " exists."
+                ));
+
+        verifyTaskOwnership(task);
+
+        task.setCompleted(completed);
+        task.setUpdatedAt(LocalDateTime.now());
+
+        Task saved = taskRepo.save(task);
+
+        return convertToResponse(saved);
+    }
+
     public TaskResponse getTaskById(Long id) {
 
         Task task = taskRepo.findById(id)
-                .orElseThrow(
-                        () -> new TaskNotFoundException(
-                                "No Task with id " + id + " exists."
-                        )
-                );
+                .orElseThrow(() -> new TaskNotFoundException(
+                        "No Task with id " + id + " exists."
+                ));
+
+        verifyTaskOwnership(task);
 
         return convertToResponse(task);
     }
 
     public void deleteTask(Long id) {
 
-        if (!taskRepo.existsById(id)) {
-            throw new TaskNotFoundException(
-                    "Task with ID " + id + " does not exist"
-            );
-        }
+        Task task = taskRepo.findById(id)
+                .orElseThrow(() -> new TaskNotFoundException(
+                        "Task with ID " + id + " does not exist"
+                ));
+
+        verifyTaskOwnership(task);
 
         taskRepo.deleteById(id);
     }
@@ -130,6 +216,8 @@ public class TaskService {
         Task original = taskRepo.findById(id).orElseThrow(
                 () -> new TaskNotFoundException("No Task with id " + id + " exists.")
         );
+
+        verifyTaskOwnership(original);
 
         Course updatedCourse = courseRepo.
                 findById(request.getCourseId()).orElseThrow(
@@ -163,5 +251,19 @@ public class TaskService {
                 task.getPriority(),
                 task.getUpdatedAt()
         );
+    }
+
+    public List<TaskResponse> getTasksForCurrentUser() {
+
+        User currentUser = getCurrentUser();
+
+        List<Task> tasks = taskRepo.findByUserId(currentUser.getId());
+
+        tasks.sort((task1, task2) ->
+                task2.getCreatedAt().compareTo(task1.getCreatedAt()));
+
+        return tasks.stream()
+                .map(this::convertToResponse)
+                .toList();
     }
 }

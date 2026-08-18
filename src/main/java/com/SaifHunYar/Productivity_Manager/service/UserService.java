@@ -4,7 +4,10 @@ import com.SaifHunYar.Productivity_Manager.dto.CreateUserRequest;
 import com.SaifHunYar.Productivity_Manager.dto.UserResponse;
 import com.SaifHunYar.Productivity_Manager.entity.User;
 import com.SaifHunYar.Productivity_Manager.exception.EmailAlreadyRegisteredException;
+import com.SaifHunYar.Productivity_Manager.exception.UserNotFoundException;
 import com.SaifHunYar.Productivity_Manager.repository.UserRepository;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -40,5 +43,37 @@ public class UserService {
                 saved.getName(),
                 saved.getEmail()
         );
+    }
+
+    public UserResponse getCurrentUserProfile() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = authentication.getName();
+
+        User user = userRepo.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Logged-in user not found"
+                ));
+
+        return new UserResponse(
+                user.getId(),
+                user.getName(),
+                user.getEmail()
+        );
+    }
+
+    public User getCurrentUser() {
+
+        Authentication authentication =
+                SecurityContextHolder.getContext().getAuthentication();
+
+        String email = authentication.getName();
+
+        return userRepo.findByEmail(email)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Logged-in user not found"
+                ));
     }
 }

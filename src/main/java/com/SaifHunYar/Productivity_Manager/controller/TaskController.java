@@ -11,6 +11,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+import java.util.Map;
 
 @RestController
 public class TaskController {
@@ -27,6 +28,24 @@ public class TaskController {
         TaskResponse taskResp = taskServ.addTask(request);
 
         return new ResponseEntity<>(taskResp, HttpStatus.CREATED);
+    }
+
+    @PatchMapping("/tasks/{id}/complete")
+    public TaskResponse completeTask(@PathVariable Long id) {
+
+        return taskServ.updateTaskCompletion(id, true);
+    }
+
+    @GetMapping("/tasks/stats")
+    public Map<String, Long> getTaskStats() {
+
+        return taskServ.getTaskStats();
+    }
+
+    @PatchMapping("/tasks/{id}/incomplete")
+    public TaskResponse incompleteTask(@PathVariable Long id) {
+
+        return taskServ.updateTaskCompletion(id, false);
     }
 
     // Required = false means that the parameter is optional

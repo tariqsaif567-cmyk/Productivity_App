@@ -36,4 +36,11 @@ public class TaskSpecifications {
                         "%" + search.toLowerCase() + "%"
                 );
     }
+
+    public static Specification<Task> hasUser(Long userId) {
+        return (root, query, cb) ->
+                userId == null
+                        ? cb.conjunction()
+                        : cb.equal(root.get("user").get("id"), userId);
+    }
 }

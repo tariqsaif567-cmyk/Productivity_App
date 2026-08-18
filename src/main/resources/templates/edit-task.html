@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <title>Edit Task</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<h1>Edit Task</h1>
+
+<form th:action="@{/tasks/{id}/edit(id=${task.id})}" method="post">
+
+    <div>
+        <label>Title</label>
+        <input type="text" name="title"
+               th:value="${task.title}" required>
+    </div>
+
+    <div>
+        <label>Description</label>
+        <textarea name="description" required
+                  th:text="${task.description}"></textarea>
+    </div>
+
+    <div>
+        <label>Due Date</label>
+        <input type="date" name="dueDate"
+               th:value="${task.dueDate}">
+    </div>
+
+    <div>
+        <label>Priority</label>
+        <select name="priority">
+            <option value="LOW"
+                    th:selected="${task.priority.name() == 'LOW'}">LOW</option>
+            <option value="MEDIUM"
+                    th:selected="${task.priority.name() == 'MEDIUM'}">MEDIUM</option>
+            <option value="HIGH"
+                    th:selected="${task.priority.name() == 'HIGH'}">HIGH</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Completed</label>
+        <select name="completed">
+            <option value="false"
+                    th:selected="${!task.completed}">No</option>
+            <option value="true"
+                    th:selected="${task.completed}">Yes</option>
+        </select>
+    </div>
+
+    <div>
+        <label>Course</label>
+        <select name="courseId" required>
+            <option th:each="course : ${courses}"
+                    th:value="${course.id}"
+                    th:text="${course.name}"
+                    th:selected="${course.id == task.courseId}"></option>
+        </select>
+    </div>
+
+    <button type="submit">Update Task</button>
+
+</form>
+
+</body>
+</html>

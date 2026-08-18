@@ -23,9 +23,6 @@ public class CreateTaskRequest {
     @NotNull
     private Long courseId;
 
-    @NotNull
-    private Long userId;
-
     @FutureOrPresent
     private LocalDate dueDate;
 
@@ -50,14 +47,6 @@ public class CreateTaskRequest {
 
     public void setPriority(Priority priority) {
         this.priority = priority;
-    }
-
-    public Long getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Long userId) {
-        this.userId = userId;
     }
 
     public void setDueDate(LocalDate dueDate) {

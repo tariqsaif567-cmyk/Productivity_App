@@ -29,6 +29,9 @@ public class Task {
 
     private LocalDate dueDate;
 
+    @ManyToOne
+    private User user;
+
     @Enumerated(EnumType.STRING)
     private Priority priority = Priority.MEDIUM;
 
@@ -42,6 +45,14 @@ public class Task {
         this.description = description;
         this.completed = completed;
         this.course = course;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public Priority getPriority() {

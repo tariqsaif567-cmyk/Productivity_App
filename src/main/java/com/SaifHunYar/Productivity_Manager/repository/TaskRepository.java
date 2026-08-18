@@ -3,11 +3,15 @@ package com.SaifHunYar.Productivity_Manager.repository;
 import com.SaifHunYar.Productivity_Manager.entity.Priority;
 import com.SaifHunYar.Productivity_Manager.entity.Task;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.time.LocalDate;
 import java.util.List;
 
-public interface TaskRepository extends JpaRepository<Task, Long> {
+// JpaSpecificationExecutor<Task> This lets us build dynamic queries at runtime.
+public interface TaskRepository extends
+        JpaRepository<Task, Long>,
+        JpaSpecificationExecutor<Task> {
 
     List<Task> findByCompleted(boolean completed);
 

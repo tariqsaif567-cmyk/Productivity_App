@@ -1,37 +1,62 @@
 package com.SaifHunYar.Productivity_Manager.service;
 
+import com.SaifHunYar.Productivity_Manager.dto.CreateCourseRequest;
+import com.SaifHunYar.Productivity_Manager.dto.CourseResponse;
 import com.SaifHunYar.Productivity_Manager.entity.Course;
+import com.SaifHunYar.Productivity_Manager.entity.User;
 import com.SaifHunYar.Productivity_Manager.exception.CourseNotFoundException;
 import com.SaifHunYar.Productivity_Manager.repository.CourseRepository;
+import com.SaifHunYar.Productivity_Manager.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class CourseService {
 
     private final CourseRepository repo;
+    private final UserRepository userRepo;
 
-    public CourseService(CourseRepository repo) {
+    public CourseService(CourseRepository repo, UserRepository userRepo) {
         this.repo = repo;
+        this.userRepo = userRepo;
     }
 
-    public Course addCourse(Course course) {
-        return repo.save(course);
+    public CourseResponse addCourse(CreateCourseRequest request) {
+
+        User user = userRepo.findById(request.getUserId())
+                .orElseThrow(() -> new RuntimeException(
+                        "User with ID " + request.getUserId() + " does not exist"
+                ));
+
+        Course course = new Course();
+        course.setName(request.getName());
+        course.setCode(request.getCode());
+        course.setTeacher(request.getTeacher());
+        course.setCreditHours(request.getCreditHours());
+        course.setUser(user);
+
+        Course saved = repo.save(course);
+
+        return convertToResponse(saved);
     }
 
-    public List<Course> getCourses() {
-        return repo.findAll();
+    public List<CourseResponse> getCourses() {
+
+        return repo.findAll()
+                .stream()
+                .map(this::convertToResponse)
+                .toList();
     }
 
-    public Course getCourseById(Long id) {
-        Optional<Course> coursePossibly = repo.findById(id);
-        // Temporarily used to in case of course not existing
-        return coursePossibly.orElseThrow(() ->
-                new CourseNotFoundException(
+    public CourseResponse getCourseById(Long id) {
+
+        Course course = repo.findById(id)
+                .orElseThrow(() -> new CourseNotFoundException(
                         "Course with ID " + id + " does not exist"
                 ));
+
+        return convertToResponse(course);
     }
 
     public void deleteCourse(Long id) {
@@ -45,16 +70,40 @@ public class CourseService {
         repo.deleteById(id);
     }
 
-    public Course updateCourse(Long id, Course updatedCourse) {
+    public CourseResponse updateCourse(
+            Long id,
+            CreateCourseRequest request) {
 
         Course existingCourse = repo.findById(id)
-                .orElseThrow(() -> new CourseNotFoundException("Course with id " + id + " Not Exist"));
+                .orElseThrow(() -> new CourseNotFoundException(
+                        "Course with id " + id + " Not Exist"
+                ));
 
-        existingCourse.setName(updatedCourse.getName());
-        existingCourse.setCode(updatedCourse.getCode());
-        existingCourse.setTeacher(updatedCourse.getTeacher());
-        existingCourse.setCreditHours(updatedCourse.getCreditHours());
+        User user = userRepo.findById(request.getUserId())
+                .orElseThrow(() -> new RuntimeException(
+                        "User with ID " + request.getUserId() + " does not exist"
+                ));
 
-        return repo.save(existingCourse);
+        existingCourse.setName(request.getName());
+        existingCourse.setCode(request.getCode());
+        existingCourse.setTeacher(request.getTeacher());
+        existingCourse.setCreditHours(request.getCreditHours());
+        existingCourse.setUser(user);
+
+        Course saved = repo.save(existingCourse);
+
+        return convertToResponse(saved);
+    }
+
+    private CourseResponse convertToResponse(Course course) {
+
+        return new CourseResponse(
+                course.getId(),
+                course.getName(),
+                course.getCode(),
+                course.getTeacher(),
+                course.getCreditHours(),
+                course.getUser().getId()
+        );
     }
 }

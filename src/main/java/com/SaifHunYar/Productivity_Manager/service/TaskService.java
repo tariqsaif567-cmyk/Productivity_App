@@ -3,12 +3,22 @@ package com.SaifHunYar.Productivity_Manager.service;
 import com.SaifHunYar.Productivity_Manager.dto.CreateTaskRequest;
 import com.SaifHunYar.Productivity_Manager.dto.TaskResponse;
 import com.SaifHunYar.Productivity_Manager.entity.Course;
+import com.SaifHunYar.Productivity_Manager.entity.Priority;
 import com.SaifHunYar.Productivity_Manager.entity.Task;
+import com.SaifHunYar.Productivity_Manager.entity.User;
 import com.SaifHunYar.Productivity_Manager.exception.CourseNotFoundException;
 import com.SaifHunYar.Productivity_Manager.exception.InvalidSortException;
 import com.SaifHunYar.Productivity_Manager.exception.TaskNotFoundException;
+import com.SaifHunYar.Productivity_Manager.exception.UserNotFoundException;
 import com.SaifHunYar.Productivity_Manager.repository.CourseRepository;
 import com.SaifHunYar.Productivity_Manager.repository.TaskRepository;
+import com.SaifHunYar.Productivity_Manager.repository.UserRepository;
+import com.SaifHunYar.Productivity_Manager.specification.TaskSpecifications;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDate;
@@ -20,10 +30,12 @@ public class TaskService {
 
     private final TaskRepository taskRepo;
     private final CourseRepository courseRepo;
+    private final UserRepository userRepo;
 
-    public TaskService(TaskRepository taskRepo, CourseRepository courseRepo) {
+    public TaskService(TaskRepository taskRepo, CourseRepository courseRepo, UserRepository userRepo) {
         this.taskRepo = taskRepo;
         this.courseRepo = courseRepo;
+        this.userRepo = userRepo;
     }
 
     public TaskResponse addTask(CreateTaskRequest request) {
@@ -41,6 +53,11 @@ public class TaskService {
                 course
         );
 
+        User user = userRepo.findById(request.getUserId())
+                .orElseThrow(() -> new UserNotFoundException("User not found"));
+
+        task.setUser(user);
+
         LocalDateTime now = LocalDateTime.now();
 
         task.setCreatedAt(now);
@@ -54,60 +71,35 @@ public class TaskService {
         return convertToResponse(task);
     }
 
-    public List<TaskResponse> getOverdueTasks() {
 
-        LocalDate today = LocalDate.now();
-
-        List<Task> tasks =
-                taskRepo.findByCompletedFalseAndDueDateBefore(today);
-
-        return tasks.stream()
-                .map(this::convertToResponse)
-                .toList();
-    }
-
-    public List<TaskResponse> getTasks(
+    // Method to give and limit data per pages and content
+    public Page<TaskResponse> getTasks(
             Boolean completed,
             Long courseId,
-            String sort) {
+            Priority priority,
+            String search,
+            String sort,
+            int page,
+            int size) {
 
-        List<Task> tasks;
+        Specification<Task> spec = Specification
+                .where(TaskSpecifications.hasCompleted(completed))
+                .and(TaskSpecifications.hasCourseId(courseId))
+                .and(TaskSpecifications.hasPriority(priority))
+                .and(TaskSpecifications.titleContains(search));
 
-        if (completed == null && courseId == null) {
-            tasks = taskRepo.findAll();
+        Sort sorting = Sort.by(
+                sort != null && sort.equalsIgnoreCase("oldest")
+                        ? Sort.Direction.ASC
+                        : Sort.Direction.DESC,
+                "createdAt"
+        );
 
-        } else if (completed != null && courseId == null) {
-            tasks = taskRepo.findByCompleted(completed);
+        Pageable pageable = PageRequest.of(page, size, sorting);
 
-        } else if (completed == null && courseId != null) {
+        Page<Task> taskPage = taskRepo.findAll(spec, pageable);
 
-            if (!courseRepo.existsById(courseId)) {
-                throw new CourseNotFoundException(
-                        "Course with ID " + courseId + " does not exist"
-                );
-            }
-
-            tasks = taskRepo.findByCourseId(courseId);
-
-        } else {
-
-            if (!courseRepo.existsById(courseId)) {
-                throw new CourseNotFoundException(
-                        "Course with ID " + courseId + " does not exist"
-                );
-            }
-
-            tasks = taskRepo.findByCompletedAndCourseId(
-                    completed,
-                    courseId
-            );
-        }
-
-        tasks = applySorting(tasks, sort);
-
-        return tasks.stream()
-                .map(this::convertToResponse)
-                .toList();
+        return taskPage.map(this::convertToResponse);
     }
 
     public TaskResponse getTaskById(Long id) {
@@ -157,19 +149,6 @@ public class TaskService {
         return convertToResponse(original);
     }
 
-    public List<TaskResponse> searchTasks(String query) {
-
-        if (query == null || query.isBlank()) {
-            return List.of();
-        }
-
-        List<Task> tasks =
-                taskRepo.findByTitleContainingIgnoreCase(query);
-
-        return tasks.stream()
-                .map(this::convertToResponse)
-                .toList();
-    }
 
     private TaskResponse convertToResponse(Task task) {
         return new TaskResponse(
@@ -184,26 +163,5 @@ public class TaskService {
                 task.getPriority(),
                 task.getUpdatedAt()
         );
-    }
-
-    private List<Task> applySorting(List<Task> tasks, String sort) {
-
-        if (sort == null || sort.equalsIgnoreCase("newest")) {
-
-            tasks.sort((task1, task2) ->
-                    task2.getCreatedAt().compareTo(task1.getCreatedAt()));
-
-        } else if (sort.equalsIgnoreCase("oldest")) {
-
-            tasks.sort((task1, task2) ->
-                    task1.getCreatedAt().compareTo(task2.getCreatedAt()));
-
-        } else {
-            throw new InvalidSortException(
-                    "sort must be either 'newest' or 'oldest'"
-            );
-        }
-
-        return tasks;
     }
 }

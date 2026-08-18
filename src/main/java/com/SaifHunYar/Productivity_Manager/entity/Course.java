@@ -1,9 +1,6 @@
 package com.SaifHunYar.Productivity_Manager.entity;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
+import jakarta.persistence.*;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
 import jakarta.validation.constraints.NotBlank;
@@ -28,6 +25,9 @@ public class Course {
     @Max(4)
     private int creditHours;
 
+    @ManyToOne
+    private User user;
+
     public Course() {
     }
 
@@ -36,6 +36,14 @@ public class Course {
         this.code = code;
         this.teacher = teacher;
         this.creditHours = creditHours;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
     }
 
     public Long getId() {

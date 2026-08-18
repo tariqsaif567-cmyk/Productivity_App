@@ -1,6 +1,7 @@
 package com.SaifHunYar.Productivity_Manager.controller;
 
-import com.SaifHunYar.Productivity_Manager.entity.Course;
+import com.SaifHunYar.Productivity_Manager.dto.CreateCourseRequest;
+import com.SaifHunYar.Productivity_Manager.dto.CourseResponse;
 import com.SaifHunYar.Productivity_Manager.service.CourseService;
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
@@ -18,26 +19,22 @@ public class CourseController {
         this.service = service;
     }
 
-    // @Valid annotation is used to verify all the constrictions
     @PostMapping("/courses")
-    public ResponseEntity<Course> addCourse(
-            @Valid @RequestBody Course course) {
+    public ResponseEntity<CourseResponse> addCourse(
+            @Valid @RequestBody CreateCourseRequest request) {
 
-        Course savedCourse = service.addCourse(course);
+        CourseResponse savedCourse = service.addCourse(request);
 
-        return new ResponseEntity<>(
-                savedCourse,
-                HttpStatus.CREATED
-        );
+        return new ResponseEntity<>(savedCourse, HttpStatus.CREATED);
     }
 
     @GetMapping("/courses")
-    public List<Course> getCourses() {
+    public List<CourseResponse> getCourses() {
         return service.getCourses();
     }
 
     @GetMapping("/courses/{id}")
-    public Course getCourseById(@PathVariable Long id) {
+    public CourseResponse getCourseById(@PathVariable Long id) {
         return service.getCourseById(id);
     }
 
@@ -48,13 +45,11 @@ public class CourseController {
         return ResponseEntity.noContent().build();
     }
 
-    // Path Variable means that id is part of url
-    // Request Body means that Course is required in JSON format
     @PutMapping("/courses/{id}")
-    public Course updateCourse(
+    public CourseResponse updateCourse(
             @PathVariable Long id,
-            @RequestBody Course updatedCourse) {
+            @Valid @RequestBody CreateCourseRequest request) {
 
-        return service.updateCourse(id, updatedCourse);
+        return service.updateCourse(id, request);
     }
 }

@@ -2,8 +2,10 @@ package com.SaifHunYar.Productivity_Manager.controller;
 
 import com.SaifHunYar.Productivity_Manager.dto.CreateTaskRequest;
 import com.SaifHunYar.Productivity_Manager.dto.TaskResponse;
+import com.SaifHunYar.Productivity_Manager.entity.Priority;
 import com.SaifHunYar.Productivity_Manager.service.TaskService;
 import jakarta.validation.Valid;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -29,25 +31,24 @@ public class TaskController {
 
     // Required = false means that the parameter is optional
     @GetMapping("/tasks")
-    public List<TaskResponse> getTasks(
+    public Page<TaskResponse> getTasks(
             @RequestParam(required = false) Boolean completed,
             @RequestParam(required = false) Long courseId,
-            @RequestParam(required = false) String sort) {
+            @RequestParam(required = false) Priority priority,
+            @RequestParam(required = false) String search,
+            @RequestParam(required = false) String sort,
+            @RequestParam(defaultValue = "0") int page,
+            @RequestParam(defaultValue = "5") int size) {
 
-        return taskServ.getTasks(completed, courseId, sort);
-    }
-
-    @GetMapping("/tasks/overdue")
-    public List<TaskResponse> getOverdueTasks() {
-
-        return taskServ.getOverdueTasks();
-    }
-
-    @GetMapping("/tasks/search")
-    public List<TaskResponse> searchTasks(
-            @RequestParam String query) {
-
-        return taskServ.searchTasks(query);
+        return taskServ.getTasks(
+                completed,
+                courseId,
+                priority,
+                search,
+                sort,
+                page,
+                size
+        );
     }
 
     @GetMapping("/tasks/{id}")
